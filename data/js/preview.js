@@ -268,6 +268,13 @@
   // behavior); auto/saver give every image the native lazy-loading +
   // async-decoding attributes, and the image manager further below parks the
   // far off-screen ones on a placeholder so Chromium never decodes them.
+  md.renderer.rules.heading_open = function (tokens, idx, options, env, self) {
+    if (tokens[idx].map) {
+      tokens[idx].attrSet("data-kdx-source-line", String(tokens[idx].map[0] + (env.sourceLineOffset || 0)));
+    }
+    return self.renderToken(tokens, idx, options);
+  };
+
   var kdxDefaultImage = md.renderer.rules.image;
   md.renderer.rules.image = function (tokens, idx, options, env, self) {
     if (imgMode !== "eager") {
@@ -485,7 +492,8 @@
     // not retain detached DOM or select a stale horizontal scroller.
     kdxHoveredTarget = null;
     var fm = frontMatterTable(current);
-    el.innerHTML = (fm ? fm.html : "") + md.render(fm ? fm.body : current);
+    var sourceLineOffset = fm ? current.slice(0, current.length - fm.body.length).split("\n").length - 1 : 0;
+    el.innerHTML = (fm ? fm.html : "") + md.render(fm ? fm.body : current, { sourceLineOffset: sourceLineOffset });
     // A re-render rebuilds the image DOM, so the images it creates decode as a
     // consequence of the *page* re-rendering — not because the reader moved the
     // viewport. Reset the reader-moved gate here: without this, any scroll ever
@@ -1590,6 +1598,25 @@
 
         function activate() {
           jumpToSection(item.el);
+        }
+        var sourceLine = item.el.getAttribute("data-kdx-source-line");
+        var sourceText = current;
+        if (sourceLine !== null && window.qt && window.qt.webChannelTransport) {
+          var sourceBtn = document.createElement("button");
+          sourceBtn.type = "button";
+          sourceBtn.className = "kdx-outline-source";
+          sourceBtn.title = "Locate heading in editor";
+          sourceBtn.setAttribute("aria-label", "Locate in editor: " + item.text);
+          sourceBtn.textContent = "⌖";
+          sourceBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            ensureHostChannel(function (channel) {
+              var bridge = channel.objects.kdxSourceNavigation;
+              if (bridge) bridge.request(Number(sourceLine), sourceText);
+            });
+          });
+          sourceBtn.addEventListener("keydown", function (e) { e.stopPropagation(); });
+          li.appendChild(sourceBtn);
         }
         li.addEventListener("click", activate);
         li.addEventListener("keydown", function (e) {

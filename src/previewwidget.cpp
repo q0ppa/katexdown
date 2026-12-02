@@ -499,6 +499,21 @@ PreviewWidget::PreviewWidget(KTextEditor::MainWindow *mainWindow, KTextEditor::V
         Q_EMIT directionalFocusRequested(static_cast<Qt::Key>(key));
     });
     channel->registerObject(QStringLiteral("kdxNavigation"), navigationBridge);
+    auto *sourceBridge = new SourceNavigationBridge(channel);
+    connect(sourceBridge, &SourceNavigationBridge::lineRequested, this, [this](int line, const QString &source) {
+        // A stale render (or a detached document) must not navigate fresh text.
+        if (!m_doc || m_doc->text() != source || line < 0 || line >= m_doc->lines()) {
+            return;
+        }
+        auto *view = m_mainWindow ? m_mainWindow->activateView(m_doc) : m_view.data();
+        if (!view || view->document() != m_doc) {
+            return;
+        }
+        view->setCursorPosition(KTextEditor::Cursor(line, 0));
+        view->setScrollPosition(KTextEditor::Cursor(qMax(0, line - 3), 0));
+        view->setFocus();
+    });
+    channel->registerObject(QStringLiteral("kdxSourceNavigation"), sourceBridge);
     page->setWebChannel(channel);
     // A Markdown reader does not use Chromium's interactive feature surface;
     // disabling it trims the renderer's GPU/compositor-side memory and raster

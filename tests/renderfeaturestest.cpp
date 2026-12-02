@@ -122,6 +122,7 @@ private Q_SLOTS:
     void rememberedImageBoxesShapeAFreshReload();
     void relativeCssResolvesAgainstDataDir();
     void outlineListsConfiguredHeadings();
+    void outlineLocatesSource();
     void outlineButtonTracksTheme();
     void fragmentLinksJumpToSections();
     void enginesAreLoadedOnlyWhenTheTextNeedsThem();
@@ -1072,6 +1073,32 @@ void RenderFeaturesTest::outlineButtonTracksTheme()
 // The floating section-outline control lists exactly the heading levels the
 // settings select (default H1-H5), assigns anchor ids, and clicking an entry
 // jumps to (and flashes) that heading.
+void RenderFeaturesTest::outlineLocatesSource()
+{
+    auto *doc = openDocument(QStringLiteral("---\ntitle: Test\n---\n\n# Same\n\nSame\n----\n\n<h2>HTML</h2>\n"));
+    std::unique_ptr<KTextEditor::View> view(doc->createView(nullptr));
+    auto preview = std::make_unique<PreviewWidget>(nullptr, view.get(), doc);
+    QVERIFY(waitForPageText(preview.get(), QLatin1String("HTML")));
+    QVERIFY(waitForCond(preview.get(),
+                        QStringLiteral("document.querySelectorAll('.kdx-outline-source').length"), QStringLiteral("2")));
+    QCOMPARE(evalJs(preview.get(), QStringLiteral("Array.from(document.querySelectorAll('#content h1, #content h2')).map(function(h){return h.getAttribute('data-kdx-source-line');}).join(',')")),
+             QStringLiteral("4,6,"));
+    evalJs(preview.get(), QStringLiteral("document.getElementById('kdx-outline-btn').click(); document.querySelectorAll('.kdx-outline-source')[1].click(); true"));
+    QTRY_COMPARE(view->cursorPosition().line(), 6);
+    QCOMPARE(evalJs(preview.get(), QStringLiteral("document.getElementById('kdx-outline-panel').hidden")), QStringLiteral("false"));
+    QCOMPARE(evalJs(preview.get(), QStringLiteral("document.querySelectorAll('.kdx-outline-jumped').length")), QStringLiteral("0"));
+    // An old render must not navigate text that has since changed.
+    doc->setText(QStringLiteral("changed"));
+    view->setCursorPosition(KTextEditor::Cursor(0, 0));
+    auto *bridge = preview->findChild<SourceNavigationBridge *>();
+    QVERIFY(bridge);
+    bridge->request(6, QStringLiteral("old source"));
+    QCOMPARE(view->cursorPosition().line(), 0);
+    preview.reset();
+    view.reset();
+    delete doc;
+}
+
 void RenderFeaturesTest::outlineListsConfiguredHeadings()
 {
     QVERIFY(m_dir.isValid());

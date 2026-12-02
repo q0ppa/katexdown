@@ -129,6 +129,23 @@ html[data-pv-imgmode="saver"] .markdown-body img {
   white-space: nowrap;
 }
 
+.kdx-outline-source {
+  flex: 0 0 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--fgColor-muted, #59636e);
+  font: inherit;
+  cursor: pointer;
+}
+
+.kdx-outline-source:hover,
+.kdx-outline-source:focus-visible {
+  color: var(--fgColor-default, #1f2328);
+  background: var(--bgColor-neutral-muted, #afb8c133);
+}
+
 /* Flash ring shown on the heading just jumped to. */
 .kdx-outline-jumped {
   animation: kdx-jump-flash 1.6s ease-out;

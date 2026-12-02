@@ -75,6 +75,20 @@ public Q_SLOTS:
     }
 };
 
+// Explicit outline-to-source navigation; no continuous scroll synchronization.
+class SourceNavigationBridge : public QObject
+{
+    Q_OBJECT
+public:
+    using QObject::QObject;
+
+Q_SIGNALS:
+    void lineRequested(int line, const QString &source);
+
+public Q_SLOTS:
+    void request(int line, const QString &source) { Q_EMIT lineRequested(line, source); }
+};
+
 /**
  * A single Markdown preview tab: a QWebEngineView fed by a self-contained HTML
  * document. Source text is pushed to the page on every change; theming is driven
