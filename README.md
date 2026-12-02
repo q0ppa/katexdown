@@ -139,9 +139,21 @@ The Windows workflow:
    render test, and checks that uninstall leaves no plugin files behind.
 5. Attaches the installer to the release.
 
-To release, update the versions in `CMakeLists.txt` and `src/katexdown.json`,
-then push the matching tag. The JSON version is also used by the in-app update
-check. No local Windows build or Craft installation is needed.
+To release, update the version, commit, and push the matching tag:
+
+```bash
+python3 tools/bump-version.py 0.4.2
+# Review and commit the changes, then:
+git tag v0.4.2
+git push origin HEAD v0.4.2
+```
+
+The script updates CMake, plugin metadata (used by the update check), and the
+macOS cask template. Use `--check` to verify without editing. Arch Git package
+versions come from Git during packaging; historical version references stay
+unchanged. The script does not commit, tag, or publish.
+
+No local Windows build or Craft installation is needed.
 
 The plugin requires Kate's Qt minor version to match its build. When Kate
 updates Qt—typically once or twice a year—the latest-Kate verification fails.

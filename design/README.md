@@ -38,6 +38,7 @@ invariants a change must not break, and which pitfalls already cost us.
 | Doc | Topic |
 |-----|-------|
 | [lazyrender.md](lazyrender.md) | Preview loading & renderer memory: page lifetime (freeze/discard), per-document engine gating (incl. KaTeX's HTML-only rendering), image decode modes, the parking machinery and the image geometry a reload is laid out with, plus the renderer-memory maintenance (a text + rendered-DOM estimate, an idle forced GC in place, and a discard+reload kept only for decoded images, by policy — minimized, or an idle visible preview with `IdleVisible`) that bounds a long-session renderer |
+| [release-version.md](release-version.md) | Release version fields and the version-update script |
 | [outline-source.md](outline-source.md) | Explicit outline-to-editor heading navigation using Markdown token source lines, without LSP or continuous synchronization |
 | [fragments.md](fragments.md) | Fragment links: heading anchor ids (GitHub slug rules, every level), and how a clicked `doc.md#section` link makes the preview jump to that section |
 | [print.md](print.md) | Export & print: interactive chrome (the floating outline control, the code-block copy button) is hidden by `@media print` in `base.css`, which the exported standalone .html embeds, so printed output is clean document content |
